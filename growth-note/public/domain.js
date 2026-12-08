@@ -5,7 +5,8 @@ export const defaultQuestions=prompts.flatMap((p,c)=>p.map((text,i)=>({id:`c${c}
 {id:'hard',category:'마음 나누기',text:'친구와 지내면서 마음이 힘들었던 일이 있나요? 이름 없이 상황만 적어도 괜찮아요.',type:'text',required:false},
 {id:'teacher',category:'마음 나누기',text:'담임선생님께 전하고 싶은 말이 있나요?',type:'text',required:false},
 {id:'help',category:'마음 나누기',text:'선생님과 따로 이야기하고 싶나요?',type:'text',required:false}]);
-export const labels=['거의 못했어요','가끔 했어요','반 정도 했어요','자주 했어요','꾸준히 했어요'];
+export const labels=['실천 못했어요','거의 못했어요','가끔 했어요','자주 했어요','꾸준히 했어요'];
+export const frequencies=['0회','일주일에 1번','일주일에 2번','일주일에 3~4번','매일매일'];
 export function stats(questions,answers){return categories.map(category=>{const scores=questions.filter(q=>q.type==='scale'&&q.category===category).map(q=>answers[q.id]).filter(v=>Number.isInteger(v)&&v>=1&&v<=5);return {category,average:scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:null,count:scores.length};});}
 export function feedback(questions,answers){const items=questions.filter(q=>q.type==='scale'&&Number.isInteger(answers[q.id])).sort((a,b)=>answers[b.id]-answers[a.id]);if(!items.length)return {version:1,praise:'아직 작성한 점수가 없어요.',advice:'한 가지씩 천천히 돌아봐요.'};const high=items[0],low=items.at(-1);const action=low.category==='학습태도'?'다음 수업에서는 선생님 말씀을 듣고 기억나는 내용 한 가지를 적어 보세요.':low.category==='학급규칙'?'내일 친구에게 고운 말 한마디를 먼저 건네 보세요.':'내일 아침 할 일 한 가지를 정하고, 해냈을 때 표시해 보세요.';return {version:1,praise:answers[high.id]>=4?`‘${high.text}’에 ${answers[high.id]}점을 주었네요. 꾸준히 실천하려고 노력한 자신을 칭찬해 주세요!`:'이번 달의 나를 솔직하게 돌아보고 끝까지 기록했어요. 돌아보는 것부터 성장이 시작돼요.',advice:answers[low.id]===5?'모든 행동을 꾸준히 실천했다고 돌아봤네요. 다음 달에도 이어가고 싶은 행동 하나를 골라 보세요.':`‘${low.text}’를 다음 달의 작은 도전으로 삼아볼까요? ${action}`};}
 export function validate(questions,answers){return questions.filter(q=>q.required&&((q.type==='scale'&&(!Number.isInteger(answers[q.id])||answers[q.id]<1||answers[q.id]>5))||(q.type==='text'&&!String(answers[q.id]||'').trim())));}
