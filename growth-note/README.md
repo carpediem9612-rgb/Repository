@@ -44,7 +44,7 @@ Node.js 22 이상에서 이 폴더를 열고 `node server.mjs`를 실행한 뒤 
 
 ## 검증
 
-`node --test tests/*.test.mjs`와 `node --check public/app.js`를 실행합니다. 실제 배포 전 SETUP의 계정 간 격리·마감·저장 테스트도 수행하세요. 코드 테스트 성공만으로 실제 Supabase 연결이 검증되지는 않습니다.
+최초 한 번 `npm install --ignore-scripts`를 실행한 뒤 `node --test tests/*.test.mjs`와 `node --check public/app.js`를 실행합니다. 실제 배포 전 SETUP의 계정 간 격리·마감·저장 테스트도 수행하세요. 코드 테스트 성공만으로 실제 Supabase 연결이 검증되지는 않습니다.
 
 ## 참고 문서
 

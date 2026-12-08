@@ -18,6 +18,7 @@ test('DB 실행·학생/교사 격리·서버 검증·마감·문항 보존',asy
  await as(ids.teacher,()=>db.query('select public.set_survey_status($1,$2)',[survey,'open']));
  const save=(answers,submit=true)=>db.query('select public.save_response($1,$2,$3,$4,$5)',[survey,JSON.stringify(answers),'다음 달 다짐',submit,JSON.stringify({version:1,praise:'잘했어요',advice:'조금씩 해봐요'})]);
  await as(ids.a,()=>save({q1:4,txt:'가상 비공개 응답'}));
+ assert.equal((await as(ids.a,()=>db.query('select feedback from public.responses'))).rows[0].feedback.version,1,'피드백과 규칙 버전도 저장됨');
  assert.equal((await as(ids.a,()=>db.query('select * from public.responses'))).rows.length,1);
  assert.equal((await as(ids.b,()=>db.query('select * from public.responses'))).rows.length,0);
  assert.equal((await as(ids.other,()=>db.query('select * from public.responses'))).rows.length,0);
@@ -34,6 +35,9 @@ test('DB 실행·학생/교사 격리·서버 검증·마감·문항 보존',asy
  await assert.rejects(()=>as(ids.a,()=>save({q1:5})),/작성 기간/);
  await as(ids.teacher,()=>db.query('select public.set_survey_status($1,$2)',[survey,'open']));
  await as(ids.a,()=>save({q1:5}));
+ await as(ids.teacher,()=>db.query('select public.upsert_survey($1,$2,$3,$4,$5,$6)',[survey,cl,'2026-12','이번 달',JSON.stringify(qs),'2000-01-01T00:00:00Z']));
+ await assert.rejects(()=>as(ids.a,()=>save({q1:5})),/작성 기간/);
+ await as(ids.teacher,()=>db.query('select public.upsert_survey($1,$2,$3,$4,$5,null)',[survey,cl,'2026-12','이번 달',JSON.stringify(qs)]));
  assert.equal((await as(ids.a,()=>db.query('select * from public.responses'))).rows.length,1,'재제출은 중복 행을 만들지 않음');
  const otherSurvey=(await as(ids.other,()=>db.query('select public.upsert_survey(null,$1,$2,$3,$4,null) as id',[cl2,'2026-12','타학급',JSON.stringify(qs)]))).rows[0].id;
  await as(ids.other,()=>db.query('select public.set_survey_status($1,$2)',[otherSurvey,'open']));
