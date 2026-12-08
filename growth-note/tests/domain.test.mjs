@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultQuestions,stats,feedback,validate,comparable,csv} from '../public/domain.js';
+import {defaultQuestions,stats,totalScore,feedback,validate,comparable,csv} from '../public/domain.js';
+test('총점은 유효한 척도만 합산하고 문항 수에 따른 만점을 표시한다',()=>{const answers=Object.fromEntries(defaultQuestions.filter(q=>q.type==='scale').map(q=>[q.id,4]));assert.deepEqual(totalScore(defaultQuestions,answers),{total:80,maximum:100,count:20});assert.equal(stats(defaultQuestions,answers)[0].total,32);assert.equal(stats(defaultQuestions,answers)[0].maximum,40);assert.deepEqual(totalScore(defaultQuestions.slice(0,2),{'c0-0':5,'c0-1':9}),{total:5,maximum:10,count:1});assert.equal(totalScore(defaultQuestions,{}).total,null);});
 test('초기 척도는 20개이고 주관식은 모두 선택이다',()=>{assert.equal(defaultQuestions.filter(q=>q.type==='scale').length,20);assert(defaultQuestions.filter(q=>q.type==='text').every(q=>!q.required));});
 test('필수 누락과 범위 밖 점수를 거부한다',()=>{assert.equal(validate(defaultQuestions,{}).length,20);assert.equal(validate(defaultQuestions,Object.fromEntries(defaultQuestions.filter(q=>q.type==='scale').map(q=>[q.id,5]))).length,0);assert.equal(validate([{id:'a',type:'scale',required:true}],{a:6}).length,1);});
 test('영역 평균은 주관식과 잘못된 점수를 사용하지 않는다',()=>{const s=stats(defaultQuestions,{'c0-0':5,'c0-1':3,'c0-2':8,kind:'민감한 이름'});assert.equal(s[0].average,4);assert.equal(s[1].average,null);});
