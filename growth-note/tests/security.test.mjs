@@ -13,10 +13,10 @@ test('DB 실행·학생/교사 격리·서버 검증·마감·문항 보존',asy
  const cl=(await as(ids.teacher,()=>db.query("select public.create_class('4학년 2반') as id"))).rows[0].id;
  const cl2=(await as(ids.other,()=>db.query("select public.create_class('다른 반') as id"))).rows[0].id;
  for(const [i,key] of ['a','b'].entries())await db.query('insert into public.students(user_id,class_id,name,number,login_id) values($1,$2,$3,$4,$5)',[ids[key],cl,key,i+1,'user'+key]);
- const qs=[{id:'q1',category:'생활태도',text:'인사를 했나요?',type:'scale',required:true,comparable:true},{id:'txt',category:'마음 나누기',text:'말하고 싶은 내용',type:'text',required:false}];
+ const qs=[{id:'q1',category:'생활태도',text:'인사를 했나요?',type:'scale',required:true,comparable:true},{id:'txt',category:'마음 나누기',text:'말하고 싶은 내용',type:'text',required:true}];
  const survey=(await as(ids.teacher,()=>db.query('select public.upsert_survey(null,$1,$2,$3,$4,null) as id',[cl,'2026-12','이번 달',JSON.stringify(qs)]))).rows[0].id;
  await as(ids.teacher,()=>db.query('select public.set_survey_status($1,$2)',[survey,'open']));
- const save=(answers,submit=true)=>db.query('select public.save_response($1,$2,$3,$4,$5)',[survey,JSON.stringify(answers),'다음 달 다짐',submit,JSON.stringify({version:1,praise:'잘했어요',advice:'조금씩 해봐요'})]);
+ const save=(answers,submit=true)=>db.query('select public.save_response($1,$2,$3,$4,$5)',[survey,JSON.stringify({txt:'나의 반성과 목표',...answers}),'다음 달 다짐',submit,JSON.stringify({version:1,praise:'잘했어요',advice:'조금씩 해봐요'})]);
  await as(ids.a,()=>save({q1:4,txt:'가상 비공개 응답'}));
  assert.equal((await as(ids.a,()=>db.query('select feedback from public.responses'))).rows[0].feedback.version,1,'피드백과 규칙 버전도 저장됨');
  assert.equal((await as(ids.a,()=>db.query('select * from public.responses'))).rows.length,1);
@@ -28,7 +28,7 @@ test('DB 실행·학생/교사 격리·서버 검증·마감·문항 보존',asy
  await assert.rejects(()=>as(ids.a,()=>db.query("update public.responses set goal='변조'")),/permission denied/);
  await assert.rejects(()=>as(ids.a,()=>db.query("select public.create_class('학생 학급')")),/교사 권한/);
  await assert.rejects(()=>as(ids.other,()=>db.query('select public.upsert_survey(null,$1,$2,$3,$4,null)',[cl,'2027-01','침범',JSON.stringify(qs)])),/담당 학급/);
- for(const bad of [{q1:6},{q1:0},{q1:'4'},{q1:1.5},{q1:null},{q1:4,unknown:5},{}])await assert.rejects(()=>as(ids.a,()=>save(bad)));
+ for(const bad of [{q1:4,txt:''},{q1:4,txt:'   '},{q1:6},{q1:0},{q1:'4'},{q1:1.5},{q1:null},{q1:4,unknown:5},{}])await assert.rejects(()=>as(ids.a,()=>save(bad)));
  await as(ids.b,()=>save({},false));
  await assert.rejects(()=>as(ids.teacher,()=>db.query('select public.upsert_survey($1,$2,$3,$4,$5,null)',[survey,cl,'2026-12','이번 달',JSON.stringify([{...qs[0],text:'변경됨'}])])),/응답이 있는/);
  await as(ids.teacher,()=>db.query('select public.set_survey_status($1,$2)',[survey,'closed']));

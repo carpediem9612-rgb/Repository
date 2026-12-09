@@ -1,10 +1,10 @@
 export const categories=['생활태도','학습태도','학급규칙'];
 const prompts=[['나는 아침에 인사를 잘 했나요?','나는 새로운 역할(부서) 활동을 최선을 다해 했나요?','나는 매일 책상 서랍을 가지런하게 정리했나요?','나는 쉬는 시간에 다음 수업을 준비하고 종 치기 전에 앉았나요?','나는 아침 시간에 조용히 독서나 아침활동을 했나요?','나는 청소시간에 내 자리를 잘 청소했나요?','나는 급식시간에 바른 자세로 앉아 골고루 먹었나요?','나는 줄을 서서 조용히 질서 있게 이동했나요?'],['나는 수업시간에 짝꿍과 떠들지 않고 경청했나요?','나는 국악, 연극 시간에 장난하지 않고 열심히 참여했나요?','나는 국어 편지쓰기에 성실하게 참여했나요?','나는 체인지 어울림 주간에 친구를 배려하며 참여했나요?','나는 수학 소수의 덧셈뺄셈 공부에 최선을 다했나요?','나는 수업시간에 배움의 자세로 참여했나요?'],['나는 놀욕빼때험따손을 하지 않았나요?','나는 다름을 존중하며 친구와 사이좋게 지냈나요?','나는 평상시에 고운 말을 사용했나요?','나는 모든 친구를 함부로 대하지 않고 존중했나요?','나는 학교 건물에서 뛰지 않고 질서를 지켰나요?','나는 이번 달 학교생활에 최선을 다했나요?']];
-export const defaultQuestions=prompts.flatMap((p,c)=>p.map((text,i)=>({id:`c${c}-${i}`,category:categories[c],text,type:'scale',required:true,comparable:true}))).concat([
-{id:'kind',category:'마음 나누기',text:'이번 달 나에게 친절했던 친구는 누구인가요? 어떤 일이 있었나요?',type:'text',required:false},
-{id:'hard',category:'마음 나누기',text:'친구와 지내면서 마음이 힘들었던 일이 있나요? 이름 없이 상황만 적어도 괜찮아요.',type:'text',required:false},
-{id:'teacher',category:'마음 나누기',text:'담임선생님께 전하고 싶은 말이 있나요?',type:'text',required:false},
-{id:'help',category:'마음 나누기',text:'선생님과 따로 이야기하고 싶나요?',type:'text',required:false}]);
+export const defaultQuestions=prompts.flatMap((p,c)=>[...p.map((text,i)=>({id:`c${c}-${i}`,category:categories[c],text,type:'scale',required:true,comparable:true})),{id:`reflection-${c}`,category:categories[c],text:`${categories[c]} 반성 및 다음 달 목표`,type:'text',required:true}]).concat([
+{id:'kind',category:'마음 나누기',text:'이번 달 나에게 친절했던 친구는 누구인가요? 어떤 일이 있었나요?',type:'text',required:true},
+{id:'hard',category:'마음 나누기',text:'친구와 지내면서 마음이 힘들었던 일이 있나요? 이름 없이 상황만 적어도 괜찮아요.',type:'text',required:true},
+{id:'teacher',category:'마음 나누기',text:'담임선생님께 전하고 싶은 말이 있나요?',type:'text',required:true},
+{id:'help',category:'마음 나누기',text:'선생님과 따로 이야기하고 싶나요?',type:'text',required:true}]);
 export const labels=['실천 못했어요','거의 못했어요','가끔 했어요','자주 했어요','꾸준히 했어요'];
 export const frequencies=['0회','일주일에 1번','일주일에 2번','일주일에 3~4번','매일매일'];
 export function totalScore(questions,answers){const items=questions.filter(q=>q.type==='scale'),scores=items.map(q=>answers[q.id]).filter(v=>Number.isInteger(v)&&v>=1&&v<=5);return {total:scores.length?scores.reduce((a,b)=>a+b,0):null,maximum:items.length*5,count:scores.length};}
