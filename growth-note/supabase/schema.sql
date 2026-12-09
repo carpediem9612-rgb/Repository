@@ -67,6 +67,8 @@ begin
  if not found or s.status<>'open' or (s.closes_at is not null and s.closes_at<=now()) then raise exception '평가 작성 기간이 아닙니다.'; end if;
  select id into st from public.students where user_id=auth.uid() and class_id=s.class_id;
  if st is null then raise exception '이 학급의 학생만 작성할 수 있습니다.'; end if;
+ select status into oldstatus from public.responses where survey_id=p_survey and student_id=st;
+ if oldstatus='submitted' then raise exception '이미 제출한 응답은 수정할 수 없습니다.'; end if;
  if jsonb_typeof(p_answers) is distinct from 'object' or octet_length(p_answers::text)>250000 or length(coalesce(p_goal,''))>300 then raise exception '응답 형식 또는 길이를 확인해주세요.'; end if;
  for k in select jsonb_object_keys(p_answers) loop
   if not exists(select 1 from jsonb_array_elements(s.questions) x where x->>'id'=k) then raise exception '등록되지 않은 문항입니다.'; end if;
