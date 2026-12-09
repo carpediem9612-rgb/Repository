@@ -1,6 +1,7 @@
--- 새 Supabase 프로젝트의 SQL Editor에서 전체 실행하세요. 실제 학생 데이터는 Git에 넣지 않습니다.
+-- 새 프로젝트의 SQL Editor에서 한 번 실행하세요.
 begin;
-create table public.teachers(user_id uuid primary key references auth.users(id) on delete cascade);
+create table public.teachers(user_id uuid primary key references auth.users(id) on delete cascade,login_id text unique check(login_id ~ '^[a-z0-9][a-z0-9_-]{2,29}$'));
+create table public.administrators(user_id uuid primary key references auth.users(id) on delete cascade,login_id text not null unique check(login_id ~ '^[a-z0-9][a-z0-9_-]{2,29}$'));
 create table public.classes(id uuid primary key default gen_random_uuid(),teacher_id uuid not null references public.teachers(user_id),name text not null check(length(name) between 1 and 50),code text not null unique default substr(replace(gen_random_uuid()::text,'-',''),1,12),created_at timestamptz not null default now());
 create table public.students(id uuid primary key default gen_random_uuid(),user_id uuid not null unique references auth.users(id) on delete cascade,class_id uuid not null references public.classes(id),name text not null check(length(name) between 1 and 30),number int not null check(number between 1 and 99),login_id text not null check(login_id ~ '^[a-z0-9]{3,20}$'),unique(class_id,number),unique(class_id,login_id));
 create table public.surveys(id uuid primary key default gen_random_uuid(),class_id uuid not null references public.classes(id),month text not null check(month ~ '^20[0-9]{2}-(0[1-9]|1[0-2])$'),title text not null check(length(title) between 1 and 100),questions jsonb not null check(jsonb_typeof(questions)='array'),status text not null default 'draft' check(status in ('draft','open','closed')),closes_at timestamptz,unique(class_id,month));
@@ -11,6 +12,12 @@ create index on public.surveys(class_id);
 create index on public.responses(student_id);
 create function public.owns_class(p_class uuid) returns boolean language sql stable security definer set search_path='' as $$ select exists(select 1 from public.classes where id=p_class and teacher_id=auth.uid()) $$;
 create function public.in_class(p_class uuid) returns boolean language sql stable security definer set search_path='' as $$ select exists(select 1 from public.students where class_id=p_class and user_id=auth.uid()) $$;
+alter table public.administrators enable row level security;
+create policy admin_self on public.administrators for select to authenticated using(user_id=auth.uid());
+revoke all on public.administrators from anon,authenticated;
+grant select on public.administrators to authenticated;
+grant select on public.administrators,public.teachers to service_role;
+grant insert on public.teachers to service_role;
 alter table public.teachers enable row level security;
 alter table public.classes enable row level security;
 alter table public.students enable row level security;
@@ -97,5 +104,4 @@ revoke all on function public.owns_class(uuid),public.in_class(uuid),public.crea
 grant execute on function public.owns_class(uuid),public.in_class(uuid),public.create_class(text),public.upsert_survey(uuid,uuid,text,text,jsonb,timestamptz),public.set_survey_status(uuid,text),public.save_response(uuid,jsonb,text,boolean,jsonb) to authenticated;
 commit;
 
--- 교사 가입/이메일 인증 후 아래 이메일을 변경하고, 이 한 줄만 따로 실행하세요.
--- insert into public.teachers(user_id) select id from auth.users where email='교사이메일@example.com' on conflict do nothing;
+-- 최초 관리자 발급 절차는 ADMIN-SETUP.md를 참고하세요.

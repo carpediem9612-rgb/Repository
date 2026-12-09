@@ -22,29 +22,20 @@ window.APP_CONFIG = {
 
 이 두 값은 브라우저에서 사용하므로 공개되는 값입니다. 공개 키가 있어도 RLS가 타인의 데이터 접근을 차단합니다. `service_role` 또는 `secret` 키는 이 파일에 절대 넣지 않습니다. 관리자 키는 아래 서버 함수 안에서만 사용합니다.
 
-## 3. 교사 계정 생성·승인
+## 3. 관리자·교사 계정 준비
 
-1. Supabase Authentication의 URL Configuration에 사이트 주소를 Site URL로 등록합니다. 로컬 시험 중에는 `http://127.0.0.1:4173`을, 배포 후에는 실제 GitHub Pages 사이트 주소를 사용합니다.
-2. 사이트 로그인 화면에서 **선생님**을 선택하고 이메일·10자 이상 비밀번호 입력 후 **교사 이메일 계정 만들기**를 누릅니다.
-3. 받은 인증 메일의 링크를 엽니다. 로컬 또는 배포된 사이트로 돌아와 로그인할 수 있습니다. 이 앱은 비밀번호 로그인 방식이므로 인증 메일에서 받은 토큰을 별도로 붙여 넣지 않습니다.
-4. Supabase SQL Editor에서 아래 이메일을 본인의 이메일로 바꿔 실행합니다.
+교사 이메일 회원가입을 사용하지 않습니다. [ADMIN-SETUP.md](ADMIN-SETUP.md)를 따라 첫 관리자 계정을 만든 후, 사이트의 **관리자 → 교사 계정 관리**에서 교사 아이디를 발급하세요.
 
-```sql
-insert into public.teachers(user_id)
-select id from auth.users where email='본인교사이메일@example.com'
-on conflict do nothing;
-```
+기존 DB라면 먼저 `supabase/admin-accounts.sql`을 실행합니다. 새 프로젝트는 초기 schema.sql에 포함되어 있습니다. Supabase Authentication → Sign In / Providers의 **Allow new users to sign up**을 끕니다. Email 로그인은 켜 둡니다. 내부 가상 식별자로 비밀번호 로그인을 하기 위해 필요하며 실제 이메일은 수집하지 않습니다.
 
-5. 실행 결과가 0행이면 계정 이메일이 맞는지 Authentication > Users에서 확인합니다. 승인 후 다시 로그인하면 교사 화면이 표시됩니다.
-
-이 승인 절차는 사이트 가입만으로 누구나 학생 응답을 읽는 일을 막기 위한 것입니다. 학생 화면에서는 교사 권한을 만들거나 변경할 수 없습니다.
+URL Configuration의 Site URL은 로컬 시험 중에는 `http://127.0.0.1:4173/`, 배포 후에는 실제 사이트 주소를 사용합니다.
 
 ## 4. 학생 계정 생성 서버 함수 배포
 
 학생 계정 생성에는 관리자 권한이 필요하므로 GitHub Pages 브라우저가 직접 처리하지 않습니다. Supabase Edge Function이 로그인한 교사의 담당 학급인지 검사한 뒤 계정을 만듭니다.
 
-1. Supabase 대시보드의 Edge Functions에서 `create-student` 이름의 함수를 만듭니다.
-2. `supabase/functions/create-student/index.ts` 전체 코드를 함수 편집기에 붙여 넣고 배포합니다. 대시보드 편집 기능을 사용할 수 없으면 공식 Supabase CLI를 사용합니다.
+1. Supabase 대시보드의 Edge Functions에서 `create-student`와 `manage-teachers` 함수를 각각 만듭니다.
+2. 각각 `supabase/functions/함수이름/index.ts` 전체 코드를 함수 편집기에 붙여 넣고 배포합니다. 대시보드 편집 기능을 사용할 수 없으면 공식 Supabase CLI를 사용합니다.
 3. 이 함수는 코드 안에서 `auth.getUser(jwt)`로 인증합니다. publishable key를 사용하는 환경에서 게이트웨이의 레거시 JWT 검증이 거절하면 함수 설정의 **Verify JWT**를 끄고 배포합니다. 요청 자체의 사용자 인증·담당 학급 검사는 코드가 계속 수행합니다. 인증 코드를 제거하지 마세요.
 4. Edge Function Secrets에 `APP_ORIGIN`을 등록합니다. 로컬 테스트는 `http://127.0.0.1:4173`, GitHub 배포는 `https://carpediem9612-rgb.github.io`입니다. 뒤에 `/Repository`나 `/`를 붙이지 않습니다. 쉼표로 여러 origin을 지정할 수 있습니다. 현재 코드는 환경값이 없으면 로컬 미리보기와 GitHub Pages origin 두 곳을 허용합니다.
 5. `SUPABASE_URL`과 `SUPABASE_SERVICE_ROLE_KEY`는 Supabase 호스팅 함수에서 제공하는 서버 환경값을 사용합니다. 웹 파일에 복사하지 않습니다.
@@ -56,6 +47,7 @@ supabase login
 supabase link --project-ref YOUR_PROJECT_REF
 supabase secrets set APP_ORIGIN=https://carpediem9612-rgb.github.io
 supabase functions deploy create-student --no-verify-jwt
+supabase functions deploy manage-teachers --no-verify-jwt
 ```
 
 ## 5. 교사 화면에서 학급 운영 시작
@@ -98,7 +90,7 @@ supabase functions deploy create-student --no-verify-jwt
 ## 연결이 안 될 때
 
 - 로그인 버튼 비활성: `public/config.js` 두 값이 비어 있는지 확인합니다.
-- 교사 로그인이 거절됨: 이메일 인증과 teachers 승인 행을 확인합니다.
+- 교사 로그인이 거절됨: 관리자가 발급한 아이디인지, teachers 행과 가상 인증 계정이 연결되어 있는지 확인합니다.
 - 학생 생성 401/403: 교사 로그인, APP_ORIGIN, 함수 JWT 설정, 담당 학급을 확인합니다.
 - 학생 생성 실패: 동일 번호/아이디, 비밀번호 길이, 함수 배포 상태를 확인합니다.
 - 저장 실패: 마감 시각, 평가 공개 상태, 학생 소속 학급을 확인합니다. 화면의 “저장했어요” 표시 전에는 탭을 닫지 마세요.

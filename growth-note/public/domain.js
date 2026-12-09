@@ -38,3 +38,5 @@ export function feedback(questions,answers){
 export function validate(questions,answers){return questions.filter(q=>q.required&&((q.type==='scale'&&(!Number.isInteger(answers[q.id])||answers[q.id]<1||answers[q.id]>5))||(q.type==='text'&&!String(answers[q.id]||'').trim())));}
 export function comparable(a,b){const x=a.filter(q=>q.type==='scale'),y=b.filter(q=>q.type==='scale');return x.length===y.length&&x.every(q=>q.comparable&&y.some(p=>p.id===q.id&&p.text===q.text&&p.category===q.category&&p.comparable));}
 export function csv(rows){return '\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n');}
+
+export function accountEmail(role,loginId,classCode=''){const id=String(loginId||'').trim().toLowerCase();if(role==='student'){const code=String(classCode||'').trim().toLowerCase();if(!/^[a-z0-9]{3,20}$/.test(id)||!/^[a-z0-9]{4,32}$/.test(code))throw Error('학급 코드와 접속 아이디를 확인해주세요.');return code+'.'+id+'@students.invalid';}if(!/^[a-z0-9][a-z0-9_-]{2,29}$/.test(id))throw Error('관리자가 발급한 아이디를 입력해주세요.');return id+'@teachers.invalid';}

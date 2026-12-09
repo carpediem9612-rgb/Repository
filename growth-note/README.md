@@ -6,7 +6,7 @@
 
 `학생/교사 브라우저 → GitHub Pages(화면) → Supabase Auth(로그인) → Supabase API → PostgreSQL(DB)`
 
-GitHub Pages는 HTML/CSS/JavaScript 화면을 배포합니다. 학생 응답을 GitHub에 저장하지 않습니다. Supabase가 DB와 로그인, API를 운영하므로 별도 서버 컴퓨터는 필요하지 않습니다. 학생 계정 생성·비밀번호 재설정만 관리자 키를 쓰는 Edge Function에서 처리합니다. 학생/교사 권한은 DB의 RLS와 RPC가 검사합니다.
+GitHub Pages는 HTML/CSS/JavaScript 화면을 배포합니다. 학생 응답을 GitHub에 저장하지 않습니다. Supabase가 DB와 로그인, API를 운영하므로 별도 서버 컴퓨터는 필요하지 않습니다. 교사·학생 계정 생성 및 비밀번호 재설정을 관리자 키를 쓰는 Edge Function에서 처리합니다. 학생/교사 권한은 DB의 RLS와 RPC가 검사합니다.
 
 ## 먼저 체험하기
 
@@ -19,8 +19,8 @@ Node.js 22 이상에서 이 폴더를 열고 `node server.mjs`를 실행한 뒤 
 1. Supabase 프로젝트 생성
 2. `supabase/schema.sql` 실행
 3. `public/config.js`에 프로젝트 URL과 publishable/anon 키 입력
-4. 교사 이메일 가입·인증 후 SQL로 교사 승인
-5. `create-student` Edge Function 배포 및 APP_ORIGIN 설정
+4. 첫 관리자 계정을 만들고 관리자 화면에서 교사 아이디 발급
+5. `create-student`·`manage-teachers` Edge Function 배포 및 APP_ORIGIN 설정
 6. 사이트에서 학급·학생·평가 생성
 7. GitHub Pages 배포 후 실제 계정으로 접근 권한 검증
 
@@ -36,7 +36,7 @@ Node.js 22 이상에서 이 폴더를 열고 `node server.mjs`를 실행한 뒤 
 
 ## 운영 방식
 
-교사는 관리자가 승인한 계정만 사용할 수 있습니다. 학생은 교사가 만든 학급 코드·아이디·비밀번호로 로그인하며 실제 이메일이 필요하지 않습니다. 서버 내부에서는 `${학급코드}.${아이디}@students.invalid`를 계정 식별자로 사용합니다. 학생 이름을 이메일에 쓰지 마세요. 비밀번호는 Supabase Auth에서 관리하며 일반 DB나 GitHub에는 저장하지 않습니다. 학생은 본인 기록만 조회하고 담당 교사는 자신의 학급만 조회합니다.
+교사는 관리자가 발급한 아이디와 비밀번호로 로그인합니다. 실제 이름·이메일·전화번호를 입력하지 않습니다. 내부 인증 식별자는 `아이디@teachers.invalid`이며 메일을 받는 주소가 아닙니다. 비밀번호를 잊으면 관리자가 재설정합니다. 학생은 교사가 만든 학급 코드·아이디·비밀번호로 로그인하며 실제 이메일이 필요하지 않습니다. 서버 내부에서는 `${학급코드}.${아이디}@students.invalid`를 계정 식별자로 사용합니다. 학생 이름을 이메일에 쓰지 마세요. 비밀번호는 Supabase Auth에서 관리하며 일반 DB나 GitHub에는 저장하지 않습니다. 학생은 본인 기록만 조회하고 담당 교사는 자신의 학급만 조회합니다.
 
 평가 월은 학급별로 하나입니다. 준비 중 평가를 저장한 뒤 **평가 열기**를 누르면 학생에게 표시됩니다. 마감 시각은 한국 시간으로 입력합니다. 응답이 한 번이라도 저장된 평가의 문항은 잠깁니다. 마감 시각은 수정할 수 있고 재개방도 가능합니다. 단, 제출 완료한 학생 응답은 재개방 후에도 수정할 수 없습니다. 과거 문항과 응답은 새 평가를 만들더라도 보존됩니다.
 

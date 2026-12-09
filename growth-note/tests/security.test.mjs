@@ -8,7 +8,7 @@ test('DB 실행·학생/교사 격리·서버 검증·마감·문항 보존',asy
  await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema public,auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
  await db.exec(await readFile(new URL('../supabase/schema.sql',import.meta.url),'utf8'));
  for(const id of Object.values(ids))await db.query('insert into auth.users values($1)',[id]);
- await db.query('insert into public.teachers values($1),($2)',[ids.teacher,ids.other]);
+ await db.query('insert into public.teachers(user_id) values($1),($2)',[ids.teacher,ids.other]);
  async function as(id,fn){await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);await db.exec('set role authenticated');try{return await fn();}finally{await db.exec('reset role');}}
  const cl=(await as(ids.teacher,()=>db.query("select public.create_class('4학년 2반') as id"))).rows[0].id;
  const cl2=(await as(ids.other,()=>db.query("select public.create_class('다른 반') as id"))).rows[0].id;
