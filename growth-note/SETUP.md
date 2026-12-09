@@ -46,7 +46,7 @@ on conflict do nothing;
 1. Supabase 대시보드의 Edge Functions에서 `create-student` 이름의 함수를 만듭니다.
 2. `supabase/functions/create-student/index.ts` 전체 코드를 함수 편집기에 붙여 넣고 배포합니다. 대시보드 편집 기능을 사용할 수 없으면 공식 Supabase CLI를 사용합니다.
 3. 이 함수는 코드 안에서 `auth.getUser(jwt)`로 인증합니다. publishable key를 사용하는 환경에서 게이트웨이의 레거시 JWT 검증이 거절하면 함수 설정의 **Verify JWT**를 끄고 배포합니다. 요청 자체의 사용자 인증·담당 학급 검사는 코드가 계속 수행합니다. 인증 코드를 제거하지 마세요.
-4. Edge Function Secrets에 `APP_ORIGIN`을 등록합니다. 로컬 테스트는 `http://127.0.0.1:4173`, GitHub 배포는 `https://carpediem9612-rgb.github.io`입니다. 뒤에 `/Repository`나 `/`를 붙이지 않습니다.
+4. Edge Function Secrets에 `APP_ORIGIN`을 등록합니다. 로컬 테스트는 `http://127.0.0.1:4173`, GitHub 배포는 `https://carpediem9612-rgb.github.io`입니다. 뒤에 `/Repository`나 `/`를 붙이지 않습니다. 쉼표로 여러 origin을 지정할 수 있습니다. 현재 코드는 환경값이 없으면 로컬 미리보기와 GitHub Pages origin 두 곳을 허용합니다.
 5. `SUPABASE_URL`과 `SUPABASE_SERVICE_ROLE_KEY`는 Supabase 호스팅 함수에서 제공하는 서버 환경값을 사용합니다. 웹 파일에 복사하지 않습니다.
 
 CLI를 선택할 경우 프로젝트 폴더에서 실행합니다. 아래 ID는 대시보드에서 확인한 실제 프로젝트 참조값으로 바꿉니다.

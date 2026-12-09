@@ -1,11 +1,11 @@
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 // APP_ORIGIN은 GitHub Pages의 origin만 설정합니다. 예: https://carpediem9612-rgb.github.io
-const allowed = Deno.env.get('APP_ORIGIN') || '';
+const allowedOrigins=(Deno.env.get('APP_ORIGIN')||'http://127.0.0.1:4173,https://carpediem9612-rgb.github.io').split(',').map(v=>v.trim()).filter(Boolean);
 Deno.serve(async (req: Request) => {
   const origin=req.headers.get('origin')||'';
-  const headers={'Content-Type':'application/json','Access-Control-Allow-Origin':allowed,'Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS','Vary':'Origin'};
+  const headers={'Content-Type':'application/json','Access-Control-Allow-Origin':allowedOrigins.includes(origin)?origin:'','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS','Vary':'Origin'};
   const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers});
-  if(!allowed||origin!==allowed)return json({error:'허용되지 않은 사이트입니다.'},403);
+  if(!allowedOrigins.includes(origin))return json({error:'허용되지 않은 사이트입니다.'},403);
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
   if(req.method!=='POST')return json({error:'POST 요청만 지원합니다.'},405);
   const url=Deno.env.get('SUPABASE_URL')!,key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;

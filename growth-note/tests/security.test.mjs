@@ -5,7 +5,7 @@ import {PGlite} from '@electric-sql/pglite';
 const ids={teacher:'00000000-0000-4000-a000-000000000001',other:'00000000-0000-4000-a000-000000000002',a:'00000000-0000-4000-a000-000000000003',b:'00000000-0000-4000-a000-000000000004'};
 test('DB 실행·학생/교사 격리·서버 검증·마감·문항 보존',async()=>{
  const db=new PGlite();
- await db.exec(`create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema public,auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
+ await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema public,auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
  await db.exec(await readFile(new URL('../supabase/schema.sql',import.meta.url),'utf8'));
  for(const id of Object.values(ids))await db.query('insert into auth.users values($1)',[id]);
  await db.query('insert into public.teachers values($1),($2)',[ids.teacher,ids.other]);

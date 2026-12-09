@@ -23,6 +23,8 @@ create policy survey_read on public.surveys for select to authenticated using(pu
 create policy response_read on public.responses for select to authenticated using(exists(select 1 from public.students st where st.id=student_id and (st.user_id=auth.uid() or public.owns_class(st.class_id))));
 revoke all on public.teachers,public.classes,public.students,public.surveys,public.responses from anon,authenticated;
 grant select on public.teachers,public.classes,public.students,public.surveys,public.responses to authenticated;
+grant select on public.classes,public.students to service_role;
+grant insert on public.students to service_role;
 create function public.create_class(p_name text) returns uuid language plpgsql security definer set search_path='' as $$
 declare result uuid;
 begin
