@@ -36,7 +36,7 @@ begin
  if not public.owns_class(p_class) then raise exception '담당 학급만 관리할 수 있습니다.'; end if;
  if jsonb_typeof(p_questions)<>'array' or jsonb_array_length(p_questions) not between 1 and 100 then raise exception '문항은 1~100개여야 합니다.'; end if;
  for q in select value from jsonb_array_elements(p_questions) loop
-  if coalesce(q->>'id','')='' or length(q->>'id')>100 or q->>'id'=any(seen) or coalesce(q->>'text','')='' or length(q->>'text')>500 or coalesce(q->>'type','') not in ('scale','text') or coalesce(q->>'category','') not in ('생활태도','학습태도','학급규칙','마음 나누기') or q->'required' is distinct from 'true'::jsonb then raise exception '문항 형식이 올바르지 않습니다.'; end if;
+  if coalesce(q->>'id','')='' or length(q->>'id')>100 or q->>'id'=any(seen) or coalesce(q->>'text','')='' or length(q->>'text')>500 or coalesce(q->>'type','') not in ('scale','text') or coalesce(q->>'category','') not in ('생활태도','학습태도','학급규칙','마음 나누기','학급 소통') or q->'required' is distinct from 'true'::jsonb then raise exception '문항 형식이 올바르지 않습니다.'; end if;
   seen:=array_append(seen,q->>'id');
  end loop;
  if p_id is null then
