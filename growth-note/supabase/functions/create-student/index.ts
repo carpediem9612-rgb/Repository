@@ -27,7 +27,7 @@ Deno.serve(async (req: Request) => {
     }
     const {data:cl}=await admin.from('classes').select('id,code').eq('id',body.class_id).eq('teacher_id',user.id).single();
     if(!cl)return json({error:'담당 학급만 관리할 수 있습니다.'},403);
-    if(typeof body.name!=='string'||!body.name.trim()||body.name.length>30||!Number.isInteger(body.number)||body.number<1||body.number>99||!/^[a-z0-9]{3,20}$/.test(body.login_id))return json({error:'이름, 번호, 접속 아이디 형식을 확인해주세요.'},400);
+    if(typeof body.name!=='string'||!body.name.trim()||body.name.length>30||!Number.isInteger(body.number)||body.number<1||body.number>100||!/^[a-z0-9]{3,20}$/.test(body.login_id))return json({error:'이름, 번호, 접속 아이디 형식을 확인해주세요.'},400);
     const {data:created,error}=await admin.auth.admin.createUser({email:`${cl.code}.${body.login_id}@students.invalid`,password:body.password,email_confirm:true});
     if(error)return json({error:'계정을 만들지 못했습니다. 아이디 중복 또는 비밀번호 조건을 확인하세요.'},400);
     const {error:insertError}=await admin.from('students').insert({user_id:created.user.id,class_id:cl.id,name:body.name.trim(),number:body.number,login_id:body.login_id});

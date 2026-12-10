@@ -9,6 +9,8 @@ test('이름 순서대로 번호와 두 자리 접미사를 생성하며 빈 줄
 test('번호·아이디 충돌 및 서버에서 허용하지 않는 입력을 생성 전에 차단한다',()=>{
  assert.throws(()=>planStudents('가','s',1,[{number:1,login_id:'other01'}]),/이미/);
  assert.throws(()=>planStudents('가','s',2,[{number:1,login_id:'s02'}]),/이미/);
- for(const args of [['가\n나','s',99],['가','s',0],['가','s',1.5],['','s',1],['가','a'.repeat(19),1],['가','한글',1],['가'.repeat(31),'s',1]])assert.throws(()=>planStudents(...args));
+ for(const args of [['가\n나','s',100],['가','s',0],['가','s',1.5],['','s',1],['가','a'.repeat(19),1],['가','한글',1],['가'.repeat(31),'s',1]])assert.throws(()=>planStudents(...args));
  assert.equal(planStudents('가','a'.repeat(18),99)[0].login_id.length,20);
 });
+
+test('시작 번호 1과 100을 사용하고 100번은 세 자리 접미사를 붙인다',()=>{assert.equal(planStudents('가','seed',1)[0].login_id,'seed01');assert.equal(planStudents('가','seed',100)[0].login_id,'seed100');assert.throws(()=>planStudents('가','a'.repeat(18),100),/17자/);});
